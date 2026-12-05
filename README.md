@@ -1,12 +1,12 @@
 # 서울 행정동 간 이동(OD) 흐름 시각화
 
-서울시 행정동 단위 생활이동 데이터(2025년 3월 20일)를 가공해 **출발지(Origin) → 도착지(Destination) 이동량**을 집계하고, [Flowmap.city](https://www.flowmap.city/)로 서울 내부 이동 흐름을 시각화한 실습입니다.
+서울시 행정동 단위 생활이동 데이터(2025년 3월 20일)를 가공해 **출발지(Origin) → 도착지(Destination) 이동량**을 집계하고, [Flowmap.city](https://www.flowmap.city/)로 서울 내부 이동 흐름을 시각화하고, 시간대·공간별 이동 패턴을 분석한 실습입니다.
 
 2025년 1학기 **스마트시티의 이론과 실제** 수업 실습
 
 🔗 **시각화 결과 보기:** https://app.flowmap.city/public/5e571c67-0909-4176-9076-eb156aece67b
 
-## 실습 내용
+## 데이터 정제와 Flowmap 시각화 (`main.ipynb`)
 
 ### 1. OD 데이터 불러오기 및 정제
 - 행정동 단위 목적별 이동 데이터(`seoul_purpose_admdong3_final_20250320.csv`, 약 1,165만 행) 사용
@@ -38,19 +38,57 @@
 
 ![flows](image/flows.png) ![locations](image/locations.png)
 
+## 이동 패턴 분석 (`od_analysis.ipynb`)
+
+정제한 데이터 중 **서울 → 서울 통행(약 371만 행)**만 골라 여섯 가지 질문에 답했습니다.
+
+| 질문 | 결과 |
+|---|---|
+| 1. 평균 이동거리가 가장 긴 OD 쌍 | 강서구 공항동 → 강동구 상일제2동, 평균 **33,226m** |
+| 2. 오후 6~7시 도착 통행이 가장 많은 동 | 강남구 역삼1동, **27,934건** (출발 시각 기준 26,089건) |
+| 3. 2024년 대비 통행량이 가장 많이 늘어난 OD 쌍 | 영등포구 여의동 내부 통행, 72,287 → 109,833건 (**+37,545건, 약 52%↑**) |
+| 4. 하루 도착 통행량이 가장 많은 동 | 영등포구 여의동(약 35.3만 건) ≈ 강남구 역삼1동(약 35.2만 건) |
+| 5. 자치구별 시간대 통행 발생 패턴 | 출퇴근 피크가 뚜렷하고, 강남구는 오후 6시에 약 21만 건으로 최대 |
+| 6. 5km 미만 단거리 통행 비중 | 서울 내부 통행의 **약 70%** |
+
+### 오후 6~7시 도착 통행 상위 행정동
+![evening](image/evening_arrival_top10.png)
+
+### 행정동별 도착 통행량
+업무지구(여의도·역삼·서초)와 도심(종로), 대학가(신촌)에 도착 통행이 집중됩니다.
+
+![arrival](image/arrival_by_dong.png)
+
+### 자치구별 시간대 통행 발생량
+중구·종로구는 아침보다 **저녁 발생량이 훨씬 큰 업무 중심지형**, 노원·은평·관악 등은 **아침 발생량이 상대적으로 큰 주거지형** 패턴을 보입니다.
+지도 위 시간대별 애니메이션은 `result/hourly_trips_animation.html`을 내려받아 브라우저로 열면 볼 수 있습니다.
+
+![hourly](image/hourly_trips_by_gu.png)
+
+### 5km 미만 단거리 통행 흐름
+역삼1동↔역삼2동, 신촌·연희·서강↔서교동, 명동↔종로·소공동처럼 붙어 있는 업무·상업 중심지 사이의 흐름이 가장 많습니다.
+
+🔗 **단거리 통행 Flowmap:** https://app.flowmap.city/public/7d9cc050-605e-4d98-9247-06faf8033c4b
+
+> 3번의 2024년 비교는 2024-03-20 데이터를 사용했으며, 원본 데이터는 저장소에 포함하지 않았습니다.
+
 ## 사용 기술
 
-Python · pandas · GeoPandas · Parquet · Flowmap.city
+Python · pandas · GeoPandas · Matplotlib · Plotly · Parquet · Flowmap.city
 
 ## 폴더 구조
 
 ```
-main.ipynb                     실습 노트북
-image/                         Flowmap 컬럼 매핑 화면
+main.ipynb                       데이터 정제 및 Flowmap용 파일 생성
+od_analysis.ipynb                이동 패턴 분석
+image/                           Flowmap 컬럼 매핑 화면, 분석 그래프
 result/
-├── seoul_location.parquet     서울 행정동 이름·중심점 좌표
-└── seoul_od.parquet           서울 내부 OD 집계 결과 (용량 문제로 제외)
-data/                          원본 데이터 (용량 문제로 제외)
+├── seoul_location.parquet       서울 행정동 이름·중심점 좌표
+├── hourly_trips_animation.html  자치구별 시간대 통행 발생량 애니메이션
+├── short_trip_flows.csv         5km 미만 OD 통행량 (Flowmap용)
+├── short_trip_locations.csv     행정동 중심점 좌표 (Flowmap용)
+└── seoul_od.parquet             서울 내부 OD 집계 결과 (용량 문제로 제외)
+data/                            원본 데이터 (용량 문제로 제외)
 ```
 
 ## 데이터
@@ -66,6 +104,7 @@ data/                          원본 데이터 (용량 문제로 제외)
 ## 실행 방법
 
 ```bash
-pip install pandas geopandas pyarrow
-jupyter notebook main.ipynb
+pip install pandas geopandas pyarrow matplotlib plotly
+jupyter notebook main.ipynb        # 먼저 실행해 data/od_data_20250320.parquet 생성
+jupyter notebook od_analysis.ipynb
 ```
