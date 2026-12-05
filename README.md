@@ -84,31 +84,38 @@ Python · pandas · GeoPandas · Matplotlib · Plotly · Parquet · Flowmap.city
 ```
 main.ipynb                       데이터 정제 및 Flowmap용 파일 생성
 od_analysis.ipynb                이동 패턴 분석
+prepare_data.py                  원본에서 data/ 폴더 파일을 다시 만드는 스크립트
+data/
+├── seoul_od_2025.parquet        2025-03-20 서울→서울 통행 (약 371만 행)
+├── seoul_od_2024.parquet        2024-03-20 서울→서울 통행 (약 325만 행)
+└── seoul_dong.geojson           서울 행정동 경계 (426개 동)
 image/                           Flowmap 컬럼 매핑 화면, 분석 그래프
 result/
 ├── seoul_location.parquet       서울 행정동 이름·중심점 좌표
 ├── hourly_trips_animation.html  자치구별 시간대 통행 발생량 애니메이션
 ├── short_trip_flows.csv         5km 미만 OD 통행량 (Flowmap용)
-├── short_trip_locations.csv     행정동 중심점 좌표 (Flowmap용)
-└── seoul_od.parquet             서울 내부 OD 집계 결과 (용량 문제로 제외)
-data/                            원본 데이터 (용량 문제로 제외)
+└── short_trip_locations.csv     행정동 중심점 좌표 (Flowmap용)
 ```
 
 ## 데이터
 
-용량이 큰 파일은 저장소에 포함하지 않았습니다.
+`data/` 폴더에는 원본에서 **서울 → 서울 통행**과 분석에 쓰는 컬럼(출발·도착 행정동, 출발·도착 시간 코드, 이동거리, 이동시간, 이동 인구수)만 남긴 파일이 들어 있어, 저장소만 받아도 `od_analysis.ipynb`를 바로 실행할 수 있습니다.
 
-| 파일 | 크기 | 설명 |
+원본 데이터는 용량이 커서 저장소에 포함하지 않았습니다. 원본은 아래에서 받을 수 있고, `raw/` 폴더에 넣은 뒤 `python prepare_data.py`를 실행하면 `data/` 폴더 파일을 다시 만들 수 있습니다.
+
+| 원본 | 크기 | 출처 |
 |---|---|---|
-| `data/od_data_20250320.parquet` | 약 187MB | 2025-03-20 행정동 단위 목적별 이동 데이터 |
-| `data/seoul_purpose_admdong3_final_20240320.csv` | 약 386MB | 2024-03-20 같은 형식의 이동 데이터 ([열린데이터광장 OA-22300](https://data.seoul.go.kr/dataList/OA-22300/F/1/datasetView.do)에서 `seoul_purpose_admdong3_20240320.zip`) |
-| `data/HangJeongDong_ver20230101.geojson` | 약 34MB | 행정동 경계 ([vuski/admdongkor](https://github.com/vuski/admdongkor)) |
-| `result/seoul_od.parquet` | 약 25MB | 노트북 실행 결과 (서울 내부 OD 집계) |
+| `seoul_purpose_admdong3_final_20250320.csv` | 약 1,165만 행 | [서울 열린데이터광장 수도권 생활이동 (출발-도착지 기준)](https://data.seoul.go.kr/dataList/OA-22300/F/1/datasetView.do), `seoul_purpose_admdong3_20250320.zip` |
+| `seoul_purpose_admdong3_final_20240320.csv` | 약 386MB | 같은 데이터셋, `seoul_purpose_admdong3_20240320.zip` |
+| `HangJeongDong_ver20230101.geojson` | 약 34MB | [vuski/admdongkor](https://github.com/vuski/admdongkor) |
+
+> 출처: 서울특별시·KT, 서울시 통신데이터
 
 ## 실행 방법
 
 ```bash
 pip install pandas geopandas pyarrow matplotlib plotly
-jupyter notebook main.ipynb        # 먼저 실행해 data/od_data_20250320.parquet 생성
-jupyter notebook od_analysis.ipynb
+jupyter notebook od_analysis.ipynb   # data/ 폴더 데이터로 바로 실행
 ```
+
+`main.ipynb`는 원본 CSV(2025-03-20)가 `data/data/` 폴더에 있어야 실행됩니다.
