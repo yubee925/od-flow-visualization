@@ -36,7 +36,7 @@
 | `seoul_location` | id = `adm_cd2`, name = `adm_nm`, lat = `lat`, lon = `lon` |
 | `seoul_od` | origin = `o_admdong_cd`, dest = `d_admdong_cd`, count = `cnt`, time = `ST_TIME` |
 
-![flows](image/flows.png) ![locations](image/locations.png)
+![flows](flows.png) ![locations](locations.png)
 
 ## 사용 기술
 
@@ -45,12 +45,10 @@ Python · pandas · GeoPandas · Parquet · Flowmap.city
 ## 폴더 구조
 
 ```
-main.ipynb                     실습 노트북
-image/                         Flowmap 컬럼 매핑 화면
-result/
-├── seoul_location.parquet     서울 행정동 이름·중심점 좌표
-└── seoul_od.parquet           서울 내부 OD 집계 결과 (용량 문제로 제외)
-data/                          원본 데이터 (용량 문제로 제외)
+main.ipynb                 실습 노트북
+flows.png                  Flowmap 이동 데이터(seoul_od) 컬럼 매핑 화면
+locations.png              Flowmap 위치 데이터(seoul_location) 컬럼 매핑 화면
+seoul_location.parquet     서울 행정동 이름·중심점 좌표 (노트북 실행 결과)
 ```
 
 ## 데이터
@@ -61,7 +59,7 @@ data/                          원본 데이터 (용량 문제로 제외)
 |---|---|---|
 | `data/od_data_20250320.parquet` | 약 187MB | 2025-03-20 행정동 단위 목적별 이동 데이터 |
 | `data/HangJeongDong_ver20230101.geojson` | 약 34MB | 행정동 경계 ([vuski/admdongkor](https://github.com/vuski/admdongkor)) |
-| `result/seoul_od.parquet` | 약 25MB | 노트북 실행 결과 (서울 내부 OD 집계) |
+| `seoul_od.parquet` | 약 25MB | 노트북 실행 결과 (서울 내부 OD 집계) |
 
 ## 실행 방법
 
